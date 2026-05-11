@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rajshree Traders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .view-section { display: none; }
+        .hidden { display: none !important; }
+        .active { display: block; }
+        .tab-btn.active { border-bottom: 2px solid var(--primary); color: var(--primary); }
+        .nav-item.active { background-color: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+    <!-- VIEW: STOREFRONT -->
+    <div id="view-store" class="view-section">
+        <header class="navbar">
+            <div class="container nav-content">
+                <div class="logo">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>Rajshree Traders</span>
+                </div>
+                <div class="nav-links" id="navLinks">
+                    <!-- Dynamic -->
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="container hero-content">
+                    <h1>Elevate Your Lifestyle with Premium Goods</h1>
+                    <p>Discover our curated collection of high-quality products. Didn't find what you're looking for? Send us a custom request.</p>
+                    <div class="search-container">
+                        <i class="fa-solid fa-search search-icon"></i>
+                        <input type="text" id="searchInput" placeholder="Search for products, categories..." autocomplete="off">
+                    </div>
+                </div>
+            </section>
+
+            <section class="products-section container">
+                <div class="section-header">
+                    <h2>Our Collection</h2>
+                    <div id="productCount">Loading products...</div>
+                </div>
+                
+                <div id="productsGrid" class="products-grid">
+                    <!-- Products will be dynamically injected here -->
+                </div>
+                
+                <div id="emptyState" class="empty-state hidden">
+                    <i class="fa-solid fa-box-open empty-icon"></i>
+                    <h3>No exact matches found</h3>
+                    <p>We couldn't find exactly what you were looking for. Why not send us a custom request?</p>
+                    <button class="btn btn-primary mt-4" onclick="openCustomRequestModal()">Send Custom Request</button>
+                </div>
+            </section>
+        </main>
+
+        <button class="fab" onclick="openCustomRequestModal()" title="Custom Order Request">
+            <i class="fa-solid fa-plus"></i>
+        </button>
+
+        <div id="orderModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Send Order Request</h3>
+                    <span class="close-btn" onclick="closeModal('orderModal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="selected-product-info">
+                        <img id="orderProductImage" src="" alt="">
+                        <div>
+                            <h4 id="orderProductName">Product Name</h4>
+                            <span id="orderProductCategory" class="badge">Category</span>
+                        </div>
+                    </div>
+                    <form id="orderForm">
+                        <input type="hidden" id="hiddenProductName" name="product_name">
+                        <div class="form-group">
+                            <label for="customerName">Full Name *</label>
+                            <input type="text" id="customerName" name="customer_name" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" name="phone" required placeholder="+91">
+                            </div>
+                            <div class="form-group half">
+                                <label for="quantity">Quantity</label>
+                                <input type="number" id="quantity" name="quantity" min="1" value="1">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Delivery Address *</label>
+                            <textarea id="address" name="address" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="notes">Special Instructions (Optional)</label>
+                            <textarea id="notes" name="notes" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Send Request <i class="fa-solid fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="customModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Custom Product Request</h3>
+                    <span class="close-btn" onclick="closeModal('customModal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-desc">Upload a picture and tell us what you need. We'll source it for you.</p>
+                    <form id="customForm">
+                        <div class="image-upload-container">
+                            <label for="customImage" class="image-upload-label">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span>Click to upload reference image</span>
+                            </label>
+                            <input type="file" id="customImage" name="image" accept="image/*" class="hidden-input">
+                            <div id="imagePreview" class="image-preview hidden"></div>
+                        </div>
+                        
+                        <div class="form-group mt-4">
+                            <label for="customProductName">What are you looking for? *</label>
+                            <input type="text" id="customProductName" name="product_name" required placeholder="e.g. Vintage Wooden Chair">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="customCustomerName">Full Name *</label>
+                                <input type="text" id="customCustomerName" name="customer_name" required>
+                            </div>
+                            <div class="form-group half">
+                                <label for="customPhone">Phone Number *</label>
+                                <input type="tel" id="customPhone" name="phone" required placeholder="+91">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="customQuantity">Quantity</label>
+                                <input type="number" id="customQuantity" name="quantity" min="1" value="1">
+                            </div>
+                            <div class="form-group half">
+                                <label for="customDimensions">Dimensions (Optional)</label>
+                                <input type="text" id="customDimensions" name="dimensions" placeholder="L x W x H">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="customDescription">Detailed Description</label>
+                            <textarea id="customDescription" name="description" rows="3" placeholder="Colors, materials, specific requirements..."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-block">Submit Custom Request <i class="fa-solid fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW: LOGIN -->
+    <div id="view-login" class="view-section">
+        <div class="auth-container" style="max-width: 400px; margin: 100px auto; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <i class="fa-solid fa-crown" style="font-size: 2rem; color: var(--primary);"></i>
+                <h2 id="authTitle">Welcome Back</h2>
+            </div>
+            
+            <div class="auth-tabs" style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid #eee;">
+                <button id="tab-login" class="tab-btn active" onclick="switchAuthTab('login')" style="flex: 1; padding: 0.5rem; background: none; border: none; cursor: pointer;">Login</button>
+                <button id="tab-register" class="tab-btn" onclick="switchAuthTab('register')" style="flex: 1; padding: 0.5rem; background: none; border: none; cursor: pointer;">Register</button>
+            </div>
+
+            <div id="errorMessage" style="display: none; padding: 1rem; background: #fee2e2; color: #dc2626; border-radius: 4px; margin-bottom: 1rem; text-align: center;"></div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+                <div id="forgotPassLink" style="text-align: center; margin-top: 1rem;">
+                    <a href="#" onclick="switchAuthTab('forgot'); return false;" style="color: var(--primary); text-decoration: none;">Forgot Password?</a>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+
+            <!-- Forgot Password Form -->
+            <form id="forgotForm" class="hidden">
+                <p style="text-align: center; margin-bottom: 1rem;">Enter your email to receive a password reset link.</p>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="forgotEmail" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Send Reset Link</button>
+                <div style="text-align: center; margin-top: 1rem;">
+                    <a href="#" onclick="switchAuthTab('login'); return false;" style="color: var(--primary); text-decoration: none;">Back to Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- VIEW: RESET PASSWORD -->
+    <div id="view-reset-password" class="view-section">
+        <div class="auth-container" style="max-width: 400px; margin: 100px auto; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <i class="fa-solid fa-key" style="font-size: 2rem; color: var(--primary);"></i>
+                <h2>Reset Password</h2>
+            </div>
+            <form id="resetPasswordForm">
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="newPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Set New Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- VIEW: DASHBOARD -->
+    <div id="view-dashboard" class="view-section">
+        <header class="navbar">
+            <div class="container nav-content">
+                <div class="logo" onclick="navigate('/')" style="cursor: pointer;">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>Rajshree Traders</span>
+                </div>
+                <div class="nav-links">
+                    <button class="btn btn-outline" onclick="navigate('/')">Browse Products</button>
+                    <button class="btn btn-outline" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container" style="padding-top: 2rem;">
+            <div class="dashboard-header" style="margin-bottom: 2rem;">
+                <h1>My Requests</h1>
+                <p id="welcomeUser" style="color: var(--text-muted); margin-top: 0.5rem;"></p>
+            </div>
+
+            <div class="tabs" style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid #eee;">
+                <button class="tab-btn active" onclick="switchDashTab('orders')" id="btn-orders" style="padding: 0.5rem 1rem; background: none; border: none; cursor: pointer;">Standard Orders</button>
+                <button class="tab-btn" onclick="switchDashTab('custom')" id="btn-custom" style="padding: 0.5rem 1rem; background: none; border: none; cursor: pointer;">Custom Requests</button>
+                <button class="tab-btn" onclick="switchDashTab('settings')" id="btn-settings" style="padding: 0.5rem 1rem; background: none; border: none; cursor: pointer;">Settings</button>
+            </div>
+
+            <div id="ordersList" class="requests-grid"></div>
+            <div id="customList" class="requests-grid hidden"></div>
+            
+            <div id="settingsSection" class="hidden" style="max-width: 400px;">
+                <h3>Change Password</h3>
+                <form id="changePasswordForm" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" id="currentPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="newDashPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Password</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- VIEW: ADMIN -->
+    <div id="view-admin" class="view-section" style="display: flex; min-height: 100vh;">
+        <!-- Sidebar -->
+        <div class="sidebar" style="width: 250px; background: white; border-right: 1px solid #eee; padding: 2rem;">
+            <div class="logo" style="margin-bottom: 2rem;">
+                <i class="fa-solid fa-crown"></i>
+                <span>Admin Panel</span>
+            </div>
+            <nav style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <div class="nav-item active" onclick="switchTab('orders')" id="tab-orders" style="padding: 0.75rem; cursor: pointer; border-radius: 4px;">
+                    <i class="fa-solid fa-box"></i> Standard Orders
+                </div>
+                <div class="nav-item" onclick="switchTab('custom')" id="tab-custom" style="padding: 0.75rem; cursor: pointer; border-radius: 4px;">
+                    <i class="fa-solid fa-paint-roller"></i> Custom Requests
+                </div>
+                <div class="nav-item" onclick="switchTab('catalog')" id="tab-catalog" style="padding: 0.75rem; cursor: pointer; border-radius: 4px;">
+                    <i class="fa-solid fa-list"></i> Manage Catalog
+                </div>
+                <div class="nav-item" onclick="switchTab('users')" id="tab-users" style="padding: 0.75rem; cursor: pointer; border-radius: 4px;">
+                    <i class="fa-solid fa-users"></i> Registered Clients
+                </div>
+                <div class="nav-item" onclick="logoutAdmin()" style="padding: 0.75rem; cursor: pointer; border-radius: 4px; color: red; margin-top: auto;">
+                    <i class="fa-solid fa-sign-out-alt"></i> Logout
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="admin-content" style="flex: 1; padding: 2rem; background: #f8fafc;">
+            <h2 id="pageTitle" style="margin-bottom: 2rem;">Standard Orders</h2>
+            
+            <div id="ordersSection">
+                <table style="width: 100%; background: white; border-radius: 8px; border-collapse: collapse; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 1px solid #eee;">
+                            <th style="padding: 1rem;">ID</th>
+                            <th style="padding: 1rem;">Customer</th>
+                            <th style="padding: 1rem;">Contact</th>
+                            <th style="padding: 1rem;">Product</th>
+                            <th style="padding: 1rem;">Qty</th>
+                            <th style="padding: 1rem;">Notes</th>
+                            <th style="padding: 1rem;">Date</th>
+                            <th style="padding: 1rem;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="customSection" style="display: none;">
+                <table style="width: 100%; background: white; border-radius: 8px; border-collapse: collapse; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 1px solid #eee;">
+                            <th style="padding: 1rem;">Image</th>
+                            <th style="padding: 1rem;">Customer</th>
+                            <th style="padding: 1rem;">Phone</th>
+                            <th style="padding: 1rem;">Product</th>
+                            <th style="padding: 1rem;">Details</th>
+                            <th style="padding: 1rem;">Qty</th>
+                            <th style="padding: 1rem;">Date</th>
+                            <th style="padding: 1rem;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="catalogSection" style="display: none;">
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <h3>Add New Product</h3>
+                    <form id="addProductForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                        <div><label>Name</label><input type="text" name="name" class="form-control" style="width:100%" required></div>
+                        <div><label>Category</label><input type="text" name="category" class="form-control" style="width:100%" required></div>
+                        <div style="grid-column: span 2;"><label>Description</label><textarea name="description" class="form-control" style="width:100%" rows="2"></textarea></div>
+                        <div style="grid-column: span 2;"><label>Product Image</label><input type="file" name="image" accept="image/*" class="form-control" required></div>
+                        <div style="grid-column: span 2;"><button type="submit" class="btn btn-primary">Add Product</button></div>
+                    </form>
+                </div>
+                <table style="width: 100%; background: white; border-radius: 8px; border-collapse: collapse; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 1px solid #eee;">
+                            <th style="padding: 1rem;">Image</th>
+                            <th style="padding: 1rem;">Name</th>
+                            <th style="padding: 1rem;">Category</th>
+                            <th style="padding: 1rem;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="catalogTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="usersSection" style="display: none;">
+                <table style="width: 100%; background: white; border-radius: 8px; border-collapse: collapse; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 1px solid #eee;">
+                            <th style="padding: 1rem;">ID</th>
+                            <th style="padding: 1rem;">Name</th>
+                            <th style="padding: 1rem;">Email</th>
+                            <th style="padding: 1rem;">Role</th>
+                            <th style="padding: 1rem;">Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shared Modals & Overlays -->
+    <div id="successOverlay" class="success-overlay hidden">
+        <div class="success-card">
+            <div class="success-icon">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3>Request Sent Successfully!</h3>
+            <p>Your request has been sent. Our team will contact you soon to confirm details.</p>
+            <button class="btn btn-primary" onclick="closeSuccessOverlay()">Continue</button>
+        </div>
+    </div>
+
+    <div id="imageModal" class="modal">
+        <div class="modal-content" style="background: transparent; box-shadow: none; max-width: 90vw;">
+            <span class="close-btn" style="color: white; font-size: 2rem;" onclick="closeModal('imageModal')">&times;</span>
+            <img id="enlargedImage" src="" alt="Enlarged" style="max-width: 100%; max-height: 80vh; border-radius: 8px; display: block; margin: auto;">
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
